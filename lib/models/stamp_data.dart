@@ -24,6 +24,7 @@ class StampData {
     this.step = '',
     this.format = const StampFormat(),
     this.annotated = false,
+    this.timeFromGps = false,
   });
 
   final DateTime time;
@@ -49,6 +50,9 @@ class StampData {
 
   /// True for a copy that has arrows/circles/pen marks drawn on it.
   final bool annotated;
+
+  /// True when the phone clock was wrong and [time] is the GPS fix time.
+  final bool timeFromGps;
 
   bool get hasFix => latitude != null && longitude != null;
 
@@ -109,6 +113,7 @@ class StampData {
         step: step,
         format: format,
         annotated: true,
+        timeFromGps: timeFromGps,
       );
 
   /// '' (no site set), 'on_site' or 'outside'.
@@ -177,6 +182,7 @@ class StampData {
         'siteRad': siteRadiusM,
         'step': step,
         'annot': annotated,
+        'gpsTime': timeFromGps,
       };
 
   factory StampData.fromJson(Map<String, dynamic> j) => StampData(
@@ -199,6 +205,7 @@ class StampData {
         siteRadiusM: (j['siteRad'] as num?)?.toDouble(),
         step: (j['step'] as String?) ?? '',
         annotated: (j['annot'] as bool?) ?? false,
+        timeFromGps: (j['gpsTime'] as bool?) ?? false,
       );
 
   List<String> toLines() {
@@ -243,7 +250,11 @@ class StampData {
       if (parts.isNotEmpty) lines.add(parts.join('   '));
       if (isMocked) lines.add('WARNING: mock location detected');
       if (clockMismatch) {
-        lines.add('WARNING: device clock differs from GPS time');
+        lines.add(
+          timeFromGps
+              ? 'WARNING: device clock is wrong - GPS time shown'
+              : 'WARNING: device clock differs from GPS time',
+        );
       }
       final sd = siteDistanceM;
       final sr = siteRadiusM;

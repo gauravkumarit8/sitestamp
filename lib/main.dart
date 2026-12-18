@@ -8,11 +8,13 @@ import 'screens/permission_gate.dart';
 import 'services/ads_service.dart';
 import 'services/app_settings.dart';
 import 'services/billing_service.dart';
+import 'services/crash_log.dart';
 import 'services/entitlements.dart';
 import 'services/photo_library.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  CrashLog.install();
   // MVP: portrait only. Avoids the orientation bugs seen in competing apps.
   await SystemChrome.setPreferredOrientations(
     const [DeviceOrientation.portraitUp],

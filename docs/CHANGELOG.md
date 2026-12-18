@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.4.1 - Launch hardening
+- Trusted time: if the phone clock is more than 5 minutes off GPS time, the photo now prints the GPS time (not the wrong phone time) with "WARNING: device clock is wrong - GPS time shown"
+- Address safety: a cached address is only printed if it was looked up within 40 m of the photo position (was 150 m); otherwise the photo falls back to coordinates
+- EXIF: saved photos now carry the capture time (DateTimeOriginal) and GPS altitude, not only latitude/longitude. Each tag group is written separately so one failure cannot lose the others
+- Ads safety: ad unit ids come from build flags (ADMOB_BANNER_ID / ADMOB_REWARDED_ID). A RELEASE build with Google's test ids shows NO ads, so users never see a "Test Ad" banner
+- Last-error log: the most recent unhandled error is kept on the phone only; Settings > Send feedback adds it to the email the user chooses to send
+- New tests: test/trust_test.dart
+- docs/LAUNCH_CHECKLIST.md added
+
 ## v1.4.0 - Annotations and site suggestions
 - Annotate photos (Pro): pen, arrow and circle in four colours, undo and clear. Saves a NEW copy (gallery + in-app list, marked "annotated"); the original is never changed and keeps its own fingerprint
 - Annotate button in the photo preview (from the camera thumbnail and the photo list)

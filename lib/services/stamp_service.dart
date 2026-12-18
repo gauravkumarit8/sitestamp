@@ -72,22 +72,39 @@ class StampService {
         throw StateError('Final encode failed');
       }
 
-      // 4. Write GPS into EXIF (best effort, never blocks saving).
-      if (data.hasFix) {
-        Exif? exif;
-        try {
-          exif = await Exif.fromPath(out.path);
-          await exif.writeAttributes(<String, Object>{
-            'GPSLatitude': data.latitude!.abs(),
-            'GPSLatitudeRef': data.latitude! >= 0 ? 'N' : 'S',
-            'GPSLongitude': data.longitude!.abs(),
-            'GPSLongitudeRef': data.longitude! >= 0 ? 'E' : 'W',
-          });
-        } catch (_) {
-          // Stamp is already burned into the pixels; EXIF is a bonus.
-        } finally {
-          await exif?.close();
+      // 4. Write EXIF (best effort, never blocks saving). Each group is written
+      //    separately so one unsupported tag cannot lose the others.
+      Exif? exif;
+      try {
+        exif = await Exif.fromPath(out.path);
+        if (data.hasFix) {
+          try {
+            await exif.writeAttributes(<String, Object>{
+              'GPSLatitude': data.latitude!.abs(),
+              'GPSLatitudeRef': data.latitude! >= 0 ? 'N' : 'S',
+              'GPSLongitude': data.longitude!.abs(),
+              'GPSLongitudeRef': data.longitude! >= 0 ? 'E' : 'W',
+            });
+          } catch (_) {}
         }
+        try {
+          // Capture time, so gallery apps sort and show the real moment.
+          await exif.writeAttributes(<String, Object>{
+            'DateTimeOriginal': exifDate(data.time),
+          });
+        } catch (_) {}
+        if (data.hasFix && data.altitude != null) {
+          try {
+            await exif.writeAttributes(<String, Object>{
+              'GPSAltitude': exifAltitude(data.altitude!),
+              'GPSAltitudeRef': data.altitude! >= 0 ? '0' : '1',
+            });
+          } catch (_) {}
+        }
+      } catch (_) {
+        // Stamp is already burned into the pixels; EXIF is a bonus.
+      } finally {
+        await exif?.close();
       }
 
       // 5. Save to the public gallery.
@@ -112,6 +129,18 @@ class StampService {
       await _safeDelete(finalPath);
     }
   }
+
+  /// EXIF date format: "2026:10:28 14:32:05"
+  static String exifDate(DateTime t) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${t.year}:${two(t.month)}:${two(t.day)} '
+        '${two(t.hour)}:${two(t.minute)}:${two(t.second)}';
+  }
+
+  /// EXIF altitude is a rational "metres*100/100" (always positive; the Ref tag
+  /// carries the sign).
+  static String exifAltitude(double metres) =>
+      '${(metres.abs() * 100).round()}/100';
 
   static Future<ui.Size> _drawStamp(
     String srcPath,

@@ -6,8 +6,8 @@ import 'package:geolocator/geolocator.dart';
 /// the shutter is tapped. Never blocks capture; if no address is available
 /// the photo is simply stamped without one.
 class AddressService {
-  static const double _refreshMeters = 50;
-  static const double _maxUseMeters = 150;
+  static const double _refreshMeters = 25;
+  static const double _maxUseMeters = 40;
   static const Duration _retryGap = Duration(seconds: 20);
 
   /// Latest resolved place name (for the on-screen label).

@@ -9,6 +9,7 @@ String buildFeedbackBody({
   required String photoSize,
   required String gps,
   required String placeName,
+  String lastError = '',
 }) {
   return 'Please describe what happened, and what you expected:\n\n\n\n'
       '---- App details (please keep) ----\n'
@@ -18,7 +19,8 @@ String buildFeedbackBody({
       'Language: $language\n'
       'Photo size: $photoSize\n'
       'GPS: $gps\n'
-      'Place name: $placeName\n';
+      'Place name: $placeName\n'
+      '${lastError.isEmpty ? '' : '\nLast error:\n$lastError\n'}';
 }
 
 /// mailto: link. Uses %20 for spaces (Uri.queryParameters would use "+", which

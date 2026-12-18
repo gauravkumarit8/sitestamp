@@ -69,6 +69,15 @@ class LocationService {
     return DateTime.now().difference(ts).abs() > const Duration(minutes: 5);
   }
 
+  /// Which time to print. If the phone clock disagrees with the GPS fix time
+  /// (by more than 5 minutes) the GPS time is the trustworthy one.
+  static DateTime pickStampTime({
+    required DateTime phone,
+    required DateTime? gps,
+    required bool mismatch,
+  }) =>
+      (mismatch && gps != null) ? gps.toLocal() : phone;
+
   StampData snapshot({
     required DateTime time,
     required String memo,
@@ -86,15 +95,20 @@ class LocationService {
     StampFormat format = const StampFormat(),
   }) {
     final p = freshFix();
+    final mismatch = clockMismatch;
+    final DateTime? gpsTime = p?.timestamp;
+    final stampTime =
+        pickStampTime(phone: time, gps: gpsTime, mismatch: mismatch);
     return StampData(
-      time: time,
+      time: stampTime,
+      timeFromGps: mismatch && gpsTime != null,
       memo: memo,
       latitude: p?.latitude,
       longitude: p?.longitude,
       altitude: p?.altitude,
       accuracy: p?.accuracy,
       isMocked: (p?.isMocked ?? false) || mockSeenRecently,
-      clockMismatch: clockMismatch,
+      clockMismatch: mismatch,
       photoId: photoId,
       siteDistanceM: siteDistanceM,
       siteRadiusM: siteRadiusM,

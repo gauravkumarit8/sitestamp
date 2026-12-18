@@ -21,6 +21,7 @@ import '../models/stamp_style.dart';
 import '../services/address_service.dart';
 import '../services/app_settings.dart';
 import '../services/billing_service.dart';
+import '../services/crash_log.dart';
 import '../services/entitlements.dart';
 import '../services/feedback.dart';
 import '../services/location_service.dart';
@@ -1410,6 +1411,7 @@ class _CameraScreenState extends State<CameraScreen>
         : '±${fix.accuracy.round()} m'
             '${_location.mockSeenRecently ? ', mock flagged' : ''}'
             '${_location.clockMismatch ? ', clock mismatch' : ''}';
+    final lastError = withDetails ? await CrashLog.last() : '';
     final body = withDetails
         ? buildFeedbackBody(
             androidVersion: Platform.operatingSystemVersion,
@@ -1420,6 +1422,7 @@ class _CameraScreenState extends State<CameraScreen>
             placeName: widget.settings.showAddress
                 ? widget.settings.locationMode.name
                 : 'off',
+            lastError: lastError,
           )
         : '';
     try {
