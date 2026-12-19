@@ -39,11 +39,15 @@ class PhotoLibrary extends ChangeNotifier {
           '${data.time.millisecondsSinceEpoch}_${DateTime.now().microsecondsSinceEpoch}';
       final imgPath = '${dir.path}/$id.jpg';
       await File(sourcePath).copy(imgPath);
-      await File('${dir.path}/$id.json')
-          .writeAsString(
+      // Write the sidecar to a temp name, then rename. A rename is atomic, so a
+      // crash or battery pull can never leave a half-written .json that would
+      // make this photo silently disappear from the library.
+      final tmp = File('${dir.path}/$id.json.tmp');
+      await tmp.writeAsString(
         jsonEncode({...data.toJson(), 'sha256': sha256}),
         flush: true,
       );
+      await tmp.rename('${dir.path}/$id.json');
       if (maxCount != null) await prune(maxCount, notify: false);
       notifyListeners();
       return LibraryItem(id: id, path: imgPath, data: data, sha256: sha256);
