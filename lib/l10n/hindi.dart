@@ -179,4 +179,13 @@ const Map<String, String> kHindi = {
   'You are at a job site. Switch project?': 'आप जॉब साइट पर हैं। प्रोजेक्ट बदलें?',
   'Switch': 'बदलें',
   'Annotate photos: arrows, circles and pen marks': 'फ़ोटो पर निशान: तीर, गोले और पेन',
+  'Check photo integrity': 'फ़ोटो की जाँच करें',
+  'Checking photos...': 'फ़ोटो जाँच रहे हैं...',
+  'No changes found': 'कोई बदलाव नहीं मिला',
+  'Some photos were changed': 'कुछ फ़ोटो बदली गई हैं',
+  'Unchanged': 'बिना बदलाव',
+  'Changed after capture': 'खींचने के बाद बदली गई',
+  'File missing': 'फ़ाइल नहीं मिली',
+  'No fingerprint (older photo)': 'फ़िंगरप्रिंट नहीं (पुरानी फ़ोटो)',
+  'Nothing to check yet.': 'जाँचने के लिए अभी कुछ नहीं है।',
 };

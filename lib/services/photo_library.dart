@@ -13,6 +13,7 @@ class PhotoLibrary extends ChangeNotifier {
   PhotoLibrary({Directory? directory}) : _dir = directory;
 
   Directory? _dir;
+  bool _cleaned = false;
 
   Future<Directory> _directory() async {
     final existing = _dir;
@@ -59,6 +60,10 @@ class PhotoLibrary extends ChangeNotifier {
   /// Newest first.
   Future<List<LibraryItem>> list() async {
     final dir = await _directory();
+    if (!_cleaned) {
+      _cleaned = true;
+      await cleanupStale();
+    }
     final items = <LibraryItem>[];
     await for (final e in dir.list()) {
       if (e is! File || !e.path.endsWith('.json')) continue;
@@ -87,6 +92,34 @@ class PhotoLibrary extends ChangeNotifier {
       return c != 0 ? c : b.id.compareTo(a.id);
     });
     return items;
+  }
+
+  /// Removes leftovers of an interrupted save: temp sidecars and photos that
+  /// never got a sidecar. Only files older than [olderThan] are touched, so a
+  /// save that is happening right now is never disturbed.
+  Future<int> cleanupStale({
+    Duration olderThan = const Duration(hours: 1),
+  }) async {
+    var removed = 0;
+    try {
+      final dir = await _directory();
+      final cutoff = DateTime.now().subtract(olderThan);
+      final entries = await dir.list().toList();
+      for (final e in entries) {
+        if (e is! File) continue;
+        final path = e.path;
+        final isTmp = path.endsWith('.json.tmp');
+        final isOrphan = path.endsWith('.jpg') &&
+            !await File('${path.substring(0, path.length - 4)}.json').exists();
+        if (!isTmp && !isOrphan) continue;
+        try {
+          if ((await e.lastModified()).isAfter(cutoff)) continue;
+          await e.delete();
+          removed++;
+        } catch (_) {}
+      }
+    } catch (_) {}
+    return removed;
   }
 
   Future<void> deleteAll(List<LibraryItem> items, {bool notify = true}) async {

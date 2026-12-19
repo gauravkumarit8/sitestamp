@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.2 - Photo integrity check
+- New: Photos screen > shield icon checks every photo (or the selected ones) against the SHA-256 fingerprint saved at capture. Reports unchanged / changed after capture / file missing / older photo without fingerprint. Hashing is streamed so the UI stays responsive
+- New: stamp prints "WARNING: low GPS accuracy" when accuracy is worse than 100 m
+- Storage: leftovers of an interrupted save (stale .json.tmp, photos without a sidecar, older than 1 hour) are cleaned up automatically
+- Hindi strings for the new screens
+- New tests: test/integrity_test.dart
+
 ## v1.4.1 - Launch hardening
 - Trusted time: if the phone clock is more than 5 minutes off GPS time, the photo now prints the GPS time (not the wrong phone time) with "WARNING: device clock is wrong - GPS time shown"
 - Address safety: a cached address is only printed if it was looked up within 40 m of the photo position (was 150 m); otherwise the photo falls back to coordinates

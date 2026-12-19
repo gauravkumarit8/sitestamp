@@ -40,5 +40,5 @@ const bool kAdsEnabled = _kAdsMaster && (!kReleaseMode || !kUsingTestAds);
 /// ---- Version info (shown in feedback emails) ----
 /// Keep in step with docs/CHANGELOG.md. The release workflow also uses this as the
 /// Play "version name"; the build number comes from the CI run.
-const String kAppVersion = '1.4.1';
+const String kAppVersion = '1.4.2';
 const String kBuildNumber = String.fromEnvironment('APP_BUILD', defaultValue: 'dev');

@@ -1,5 +1,8 @@
 import 'stamp_style.dart';
 
+/// Above this GPS accuracy radius (metres) the stamp prints a warning.
+const double kLowAccuracyMeters = 100;
+
 /// Everything that gets printed on the photo. Pure Dart so it is unit-testable.
 class StampData {
   const StampData({
@@ -249,6 +252,9 @@ class StampData {
       if (accuracy != null) parts.add('Accuracy ±${accuracy!.round()} m');
       if (parts.isNotEmpty) lines.add(parts.join('   '));
       if (isMocked) lines.add('WARNING: mock location detected');
+      if (accuracy != null && accuracy! > kLowAccuracyMeters) {
+        lines.add('WARNING: low GPS accuracy - location may be off');
+      }
       if (clockMismatch) {
         lines.add(
           timeFromGps

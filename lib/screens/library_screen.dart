@@ -14,6 +14,7 @@ import '../services/billing_service.dart';
 import '../services/collage_service.dart';
 import '../services/entitlements.dart';
 import '../services/export_service.dart';
+import '../services/integrity_service.dart';
 import '../services/photo_library.dart';
 import '../widgets/ad_banner.dart';
 import 'annotate_screen.dart';
@@ -254,6 +255,71 @@ class _LibraryScreenState extends State<LibraryScreen> {
     return earned;
   }
 
+  Future<void> _checkIntegrity() async {
+    final targets = _targets;
+    if (targets.isEmpty) {
+      _toast('Nothing to check yet.');
+      return;
+    }
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const PopScope(
+        canPop: false,
+        child: AlertDialog(
+          content: Row(
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(width: 16),
+              Expanded(child: Tx('Checking photos...')),
+            ],
+          ),
+        ),
+      ),
+    );
+    late final IntegrityReport report;
+    try {
+      report = await IntegrityService.checkAll(targets);
+    } finally {
+      if (mounted) Navigator.of(context, rootNavigator: true).pop();
+    }
+    if (!mounted) return;
+    final unchanged = report.count(IntegrityStatus.unchanged);
+    final changed = report.count(IntegrityStatus.modified);
+    final missing = report.count(IntegrityStatus.missing);
+    final noPrint = report.count(IntegrityStatus.noFingerprint);
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Tx(report.clean ? 'No changes found' : 'Some photos were changed'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${tr('Unchanged')}: $unchanged'),
+            if (changed > 0) Text('${tr('Changed after capture')}: $changed'),
+            if (missing > 0) Text('${tr('File missing')}: $missing'),
+            if (noPrint > 0)
+              Text('${tr('No fingerprint (older photo)')}: $noPrint'),
+            const SizedBox(height: 12),
+            const Tx(
+              'This compares the copy kept inside the app with the '
+              'fingerprint saved when the photo was taken. Copies in your '
+              'gallery are not checked.',
+              style: TextStyle(fontSize: 12),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Tx('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _makeCollage() async {
     if (!widget.entitlements.canMakeCollage) {
       _openPro();
@@ -381,6 +447,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
               onPressed: _deleteSelected,
             ),
           ],
+          IconButton(
+            icon: const Icon(Icons.verified_outlined),
+            tooltip: tr('Check photo integrity'),
+            onPressed: _checkIntegrity,
+          ),
           PopupMenuButton<_ExportKind>(
             icon: Icon(
               widget.entitlements.canExport
